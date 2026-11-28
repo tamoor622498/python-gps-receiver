@@ -75,6 +75,84 @@ def read_iq(
     return samples
 
 
+def plot_with_peak(
+    x: ArrayLike,
+    y: ArrayLike,
+    image_path: str | Path,
+    *,
+    xlabel: str = "x",
+    ylabel: str = "y",
+    title: str = "",
+) -> None:
+    """Save a line plot and label the first point with the highest finite y value."""
+    x = np.asarray(x)
+    y = np.asarray(y)
+    if x.ndim != 1 or x.shape != y.shape:
+        raise ValueError("x and y must be one-dimensional arrays of the same length")
+    if np.iscomplexobj(x) or np.iscomplexobj(y):
+        raise ValueError("x and y must contain real values")
+
+    valid_points = np.flatnonzero(np.isfinite(x) & np.isfinite(y))
+    if valid_points.size == 0:
+        raise ValueError("x and y must contain at least one finite point")
+    peak = valid_points[np.argmax(y[valid_points])]
+    peak_x, peak_y = x[peak], y[peak]
+
+    figure = Figure()
+    axes = figure.subplots()
+    axes.plot(x, y)
+    axes.annotate(
+        f"x = {peak_x:,.8g}\ny = {peak_y:,.8g}",
+        xy=(peak_x, peak_y),
+        xytext=(24, -14),
+        textcoords="offset points",
+        arrowprops={"arrowstyle": "->"},
+    )
+    axes.set(xlabel=xlabel, ylabel=ylabel, title=title)
+    axes.grid()
+    figure.savefig(image_path, dpi=150, bbox_inches="tight")
+
+
+def plot_surface_with_peak(
+    x: ArrayLike,
+    y: ArrayLike,
+    z: ArrayLike,
+    image_path: str | Path,
+    *,
+    xlabel: str = "x",
+    ylabel: str = "y",
+    zlabel: str = "z",
+    title: str = "",
+) -> None:
+    """Save a 3D surface with its maximum marked. Rows of z correspond to y."""
+    x = np.asarray(x)
+    y = np.asarray(y)
+    z = np.asarray(z)
+    if x.ndim != 1 or y.ndim != 1 or z.shape != (y.size, x.size) or z.size == 0:
+        raise ValueError("z must have shape (len(y), len(x)) for nonempty 1-D axes")
+    if any(np.iscomplexobj(values) or not np.isfinite(values).all() for values in (x, y, z)):
+        raise ValueError("x, y, and z must contain finite real values")
+
+    grid_x, grid_y = np.meshgrid(x, y)
+    row, col = np.unravel_index(np.argmax(z), z.shape)
+    peak_x, peak_y, peak_z = x[col], y[row], z[row, col]
+
+    figure = Figure(figsize=(9, 6))
+    axes = figure.add_subplot(projection="3d")
+    axes.plot_surface(grid_x, grid_y, z, cmap="viridis", rstride=1, cstride=1)
+    axes.scatter(
+        peak_x,
+        peak_y,
+        peak_z,
+        color="tab:red",
+        label=f"Peak\nx = {peak_x:,.8g}, y = {peak_y:,.8g}\nz = {peak_z:,.8g}",
+    )
+    axes.set(xlabel=xlabel, ylabel=ylabel, title=title)
+    axes.set_zlabel(zlabel, labelpad=14)
+    axes.legend(loc="upper left")
+    figure.savefig(image_path, dpi=150, bbox_inches="tight")
+
+
 def plot_fft(
     samples: ArrayLike,
     image_path: str | Path,
