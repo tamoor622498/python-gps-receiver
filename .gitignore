@@ -1,0 +1,32 @@
+# Local tools and credentials
+/.codex/
+/.agents/
+/.aws/
+.env
+.env.*
+!.env.example
+
+# Python bytecode and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Test, lint, and type-check artifacts
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Packaging output
+/build/
+/dist/
+*.egg-info/
+
+# OS metadata and editor backups
+.DS_Store
+Thumbs.db
+*.swp
+*~

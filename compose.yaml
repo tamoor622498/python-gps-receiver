@@ -1,0 +1,15 @@
+services:
+  dev:
+    build: .
+    devices:
+      - "${GPU_RENDER_DEVICE:-/dev/dri/renderD128}:/dev/dri/renderD128:rw"
+    environment:
+      DEV_UID: "${DEV_UID:-1000}"
+      DEV_GID: "${DEV_GID:-1000}"
+      HOME: /tmp
+      RUSTICL_ENABLE: radeonsi
+    volumes:
+      - .:/workspace
+    command: ["uv", "run", "--locked", "bash"]
+    stdin_open: true
+    tty: true
