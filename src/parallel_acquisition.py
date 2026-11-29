@@ -41,6 +41,13 @@ def main() -> None:
 
         threshold_factor = 6.0  # Example starting value; calibrate with your data.
         if (peak > threshold_factor * background):
+            peak_row, peak_column = np.unravel_index(
+                np.argmax(scores), scores.shape
+            )
+            print(f"PRN: {prn}")
+            print(f"Code delay: {delays[peak_column]} samples")
+            print(f"Doppler: {dopplers[peak_row]} Hz")
+            print(f"Sample rate: {CA_CHIP_RATE_HZ * 2} samples/s")
             plot_surface_with_peak(
                 delays,
                 dopplers,
@@ -51,7 +58,6 @@ def main() -> None:
                 zlabel="Correlation magnitude",
                 title=f"PRN {prn:02d} code and Doppler search",
             )
-            print(prn)
 
 
 if __name__ == "__main__":
