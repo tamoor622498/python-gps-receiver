@@ -1,13 +1,18 @@
 services:
   dev:
     build: .
-    devices:
-      - "${GPU_RENDER_DEVICE:-/dev/dri/renderD128}:/dev/dri/renderD128:rw"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     environment:
       DEV_UID: "${DEV_UID:-1000}"
       DEV_GID: "${DEV_GID:-1000}"
       HOME: /tmp
-      RUSTICL_ENABLE: radeonsi
+      NVIDIA_DRIVER_CAPABILITIES: "compute,utility"
     volumes:
       - .:/workspace
     command: ["uv", "run", "--locked", "bash"]

@@ -4,7 +4,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.10.12 /uv /usr/local/bin/uv
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        build-essential ca-certificates clinfo git mesa-opencl-icd \
+        build-essential ca-certificates clinfo git ocl-icd-libopencl1 \
         python3 util-linux \
     && rm -rf /var/lib/apt/lists/*
 
